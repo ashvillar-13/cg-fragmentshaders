@@ -37,7 +37,7 @@ let data = reactive({
 function createShaderMaterial(shader, scene) {
     let material = new ShaderMaterial(shader, scene, BASE_URL + 'shaders/' + shader, {
         attributes: ['position', 'uv'],
-        uniforms: ['worldViewProjection'],
+        uniforms: ['worldViewProjection', 'time'],
         samplers: ['image']
     }, false);
     material.backFaceCulling = false;
@@ -185,8 +185,15 @@ onMounted(() => {
     // Assign triangle a material
     rect.material = data.materials.standard;
 
+    let startTime = performance.now(); // added line - this records when the animation starts
+
     // Animation function - called before each frame gets rendered
     data.scene.onBeforeRenderObservable.add(() => {
+        // added 2 lines below
+        let time = (performance.now() - startTime) / 1000.0; // converts elapsed time from millisecs to seconds
+        
+        data.materials.ripple.setFloat('time', time); // upload time to the ripple shader
+
         if (data.filter !== rect.material.name) {
             rect.material = data.materials[data.filter];
         }
